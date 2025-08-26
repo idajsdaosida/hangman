@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gender Reveal Hangman</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffffff, #f5f5f5);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            text-align: center;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin: 15px 0;
+            border: 3px solid #ff9eb5;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+            background: linear-gradient(to right, #4fc3f7, #ff9eb5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: #4fc3f7;
+            font-weight: bold;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .timer, .attempts {
+            padding: 8px 15px;
+            border-radius: 50px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .timer {
+            background: #4fc3f7;
+            color: white;
+        }
+        
+        .attempts {
+            background: #ff9eb5;
+            color: white;
+        }
+        
+        .hangman-container {
+            margin: 15px auto;
+            position: relative;
+            height: 180px;
+        }
+        
+        .hangman-drawing {
+            position: relative;
+            margin: 0 auto;
+            width: 160px;
+            height: 160px;
+        }
+        
+        .hangman-part {
+            display: none;
+            position: absolute;
+        }
+        
+        .head {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            top: 45px;
+            left: 62px;
+            border: 3px solid #ff9eb5;
+            background: transparent;
+        }
+        
+        .body {
+            width: 3px;
+            height: 50px;
+            top: 80px;
+            left: 78px;
+            background: #4fc3f7;
+        }
+        
+        .left-arm {
+            width: 25px;
+            height: 3px;
+            top: 90px;
+            left: 53px;
+            transform: rotate(-30deg);
+            background: #ff9eb5;
+        }
+        
+        .right-arm {
+            width: 25px;
+            height: 3px;
+            top: 90px;
+            left: 82px;
+            transform: rotate(30deg);
+            background: #ff9eb5;
+        }
+        
+        .left-leg {
+            width: 25px;
+            height: 3px;
+            top: 125px;
+            left: 53px;
+            transform: rotate(-30deg);
+            background: #4fc3f7;
+        }
+        
+        .right-leg {
+            width: 25px;
+            height: 3px;
+            top: 125px;
+            left: 82px;
+            transform: rotate(30deg);
+            background: #4fc3f7;
+        }
+        
+        .word-display {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 20px 0;
+            font-size: 1.8rem;
+            letter-spacing: 3px;
+            min-height: 45px;
+            line-height: 1.4;
+            padding: 0 5px;
+        }
+        
+        .letter {
+  display: inline-block;
+  min-width: 30px;
+  min-height: 40px;
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: black;
+  text-align: center;
+  border-bottom: 3px solid #4fc3f7;
+  flex: 0 0 auto;
+}
+        
+        .space {
+            width: 15px;
+        }
+        
+        .keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin: 20px 0;
+            padding: 0 5px;
+        }
+        
+        .key {
+            width: 35px;
+            height: 35px;
+            background: white;
+            border: 2px solid #4fc3f7;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #4fc3f7;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .key:hover, .key:active {
+            background: #4fc3f7;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .key:disabled {
+            background: #e0e0e0;
+            color: #9e9e9e;
+            cursor: not-allowed;
+            transform: none;
+            border-color: #e0e0e0;
+        }
+        
+        .hint-btn, .play-again {
+            background: linear-gradient(to right, #4fc3f7, #ff9eb5);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .hint-btn:hover, .play-again:hover, 
+        .hint-btn:active, .play-again:active {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .message {
+            font-size: 1.2rem;
+            margin: 15px 0;
+            min-height: 30px;
+            color: #4fc3f7;
+            font-weight: bold;
+            padding: 0 10px;
+        }
+        
+        .game-over, .round-complete {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 15px;
+            background: white;
+            border: 2px solid #ff9eb5;
+        }
+        
+        .game-over {
+            color: #f44336;
+        }
+        
+        .round-complete {
+            color: #4caf50;
+        }
+        
+        .instructions {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #4fc3f7;
+            max-width: 500px;
+            padding: 0 15px;
+        }
+        
+        .gender-icon {
+            font-size: 1.8rem;
+            margin: 0 5px;
+            color: #ff9eb5;
+        }
+        
+        .result {
+            margin-top: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #4fc3f7;
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            display: none;
+            border: 2px solid #ff9eb5;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: #4fc3f7;
+            opacity: 0.7;
+        }
+        
+        .confetti.pink {
+            background-color: #ff9eb5;
+        }
+        
+        @media (max-width: 400px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .key {
+                width: 30px;
+                height: 30px;
+                font-size: 1rem;
+            }
+            
+            .letter {
+  display: inline-block;
+  min-width: 30px;
+  min-height: 40px;
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: black;
+  text-align: center;
+  border-bottom: 3px solid #4fc3f7;
+  flex: 0 0 auto;
+}
+            
+            .hangman-container {
+                height: 150px;
+            }
+            
+            .hangman-drawing {
+                transform: scale(0.85);
+            }
+            
+            .word-display {
+                gap: 5px;
+                font-size: 1.6rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .timer, .attempts {
+                width: 100%;
+            }
+        }
+    
+button.key {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 2px solid #4fc3f7;
+  border-radius: 8px;
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: black;
+  cursor: pointer;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+  flex: 0 0 auto;
+}
+
+
+.letter {
+  display: inline-block;
+  min-width: 30px;
+  min-height: 40px;
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: black;
+  text-align: center;
+  border-bottom: 3px solid #4fc3f7;
+  flex: 0 0 auto;
+}
+
+</style>
+</head>
+<body>
+    <h1>Gender Reveal Hangman <i class="fas fa-baby gender-icon"></i></h1>
+    <p class="subtitle">Guess the phrase to reveal the gender!</p>
+    
+    <div class="container">
+        <div class="game-info">
+            <div class="timer">Time: <span id="time">00:00</span></div>
+            <div class="attempts">Wrong: <span id="wrong">0</span>/6</div>
+        </div>
+        
+        <div class="hangman-container">
+            <div class="hangman-drawing">
+                <div class="hangman-part head"></div>
+                <div class="hangman-part body"></div>
+                <div class="hangman-part left-arm"></div>
+                <div class="hangman-part right-arm"></div>
+                <div class="hangman-part left-leg"></div>
+                <div class="hangman-part right-leg"></div>
+            </div>
+        </div>
+        
+        <div class="word-display" id="word-display"></div>
+        
+        <div class="message" id="message"></div>
+        
+        <div class="keyboard" id="keyboard"></div>
+        
+        <div>
+            <button class="hint-btn" id="hint-btn">Hint <i class="fas fa-lightbulb"></i></button>
+            <button class="play-again" id="play-again" style="display: none;">Play Again <i class="fas fa-redo"></i></button>
+        </div>
+        
+        <div class="result" id="result">
+            You solved it in <span id="time-result">00:00</span>!
+        </div>
+    </div>
+    
+    <p class="instructions">Tap on letters or use your keyboard to guess the phrase. Solve it as quickly as you can!</p>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Game phrase and hint
+            const phrase = { text: "baby bun baking in the oven", hint: "A cute way to describe a pregnancy" };
+            
+            // Game variables
+            let currentPhrase = [];
+            let guessedLetters = [];
+            let wrongGuesses = 0;
+            let maxWrongGuesses = 6;
+            let startTime = null;
+            let timer;
+            let gameActive = true;
+            let solved = false;
+            
+            // DOM elements
+            const wordDisplay = document.getElementById('word-display');
+            const messageEl = document.getElementById('message');
+            const keyboardEl = document.getElementById('keyboard');
+            const hintBtn = document.getElementById('hint-btn');
+            const playAgainBtn = document.getElementById('play-again');
+            const timeEl = document.getElementById('time');
+            const wrongEl = document.getElementById('wrong');
+            const hangmanParts = document.querySelectorAll('.hangman-part');
+            const resultEl = document.getElementById('result');
+            const timeResultEl = document.getElementById('time-result');
+            
+            // Create keyboard
+            function createKeyboard() {
+                keyboardEl.innerHTML = '';
+                const letters = 'abcdefghijklmnopqrstuvwxyz';
+                
+                for (let i = 0; i < letters.length; i++) {
+                    const letter = letters[i];
+                    const button = document.createElement('button');
+                    button.classList.add('key');
+                    button.textContent = letter;
+                    button.dataset.letter = letter;
+                    button.addEventListener('click', () => handleGuess(letter));
+                    keyboardEl.appendChild(button);
+                }
+            }
+            
+            // Initialize game
+            function initGame() {
+                wrongGuesses = 0;
+                guessedLetters = [];
+                currentPhrase = phrase.text.split('');
+                wrongEl.textContent = wrongGuesses;
+                
+                // Reset hangman
+                hangmanParts.forEach(part => part.style.display = 'none');
+                
+                // Display phrase
+                wordDisplay.innerHTML = '';
+                currentPhrase.forEach(char => {
+                    const letterEl = document.createElement('span');
+                    if (char === ' ') {
+                        letterEl.classList.add('space');
+                    } else {
+                        letterEl.classList.add('letter');
+                        letterEl.textContent = '';
+                        letterEl.dataset.letter = char;
+                    }
+                    wordDisplay.appendChild(letterEl);
+                });
+                
+                // Reset keyboard
+                document.querySelectorAll('.key').forEach(key => {
+                    key.disabled = false;
+                });
+                
+                // Reset message and result
+                messageEl.textContent = '';
+                messageEl.style.color = '#4fc3f7';
+                playAgainBtn.style.display = 'none';
+                resultEl.style.display = 'none';
+                
+                // Update hint button
+                hintBtn.disabled = false;
+                
+                // Start timer
+                startTimer();
+                
+                gameActive = true;
+                solved = false;
+            }
+            
+            // Handle letter guess
+            function handleGuess(letter) {
+                if (!gameActive || guessedLetters.includes(letter)) return;
+                
+                guessedLetters.push(letter);
+                document.querySelector(`.key[data-letter="${letter}"]`).disabled = true;
+                
+                if (currentPhrase.includes(letter)) {
+                    // Correct guess
+                    document.querySelectorAll(`.letter[data-letter="${letter}"]`).forEach(el => {
+                        el.textContent = letter;
+                    });
+                    
+                    // Check if game is complete
+                    if (isGameComplete()) {
+                        gameComplete();
+                    }
+                } else {
+                    // Wrong guess
+                    wrongGuesses++;
+                    wrongEl.textContent = wrongGuesses;
+                    if (hangmanParts[wrongGuesses - 1]) {
+                        hangmanParts[wrongGuesses - 1].style.display = 'block';
+                    }
+                    
+                    if (wrongGuesses === maxWrongGuesses) {
+                        gameOver();
+                    }
+                }
+            }
+            
+            // Check if game is complete
+            function isGameComplete() {
+                return Array.from(document.querySelectorAll('.letter'))
+                    .every(letter => letter.textContent !== '_');
+            }
+            
+            // Game complete
+            function gameComplete() {
+                clearInterval(timer);
+                const timeTaken = formatTime(Math.floor((Date.now() - startTime) / 1000));
+                messageEl.textContent = 'Congratulations! You guessed it!';
+                messageEl.style.color = '#4caf50';
+                resultEl.style.display = 'block';
+                timeResultEl.textContent = timeTaken + ' ⏱ 🍼 👶 🎀';
+                gameActive = false;
+                solved = true;
+                playAgainBtn.style.display = 'inline-block';
+                createConfetti();
+            }
+            
+            // Game over
+            function gameOver() {
+                messageEl.innerHTML = '<div class="game-over">Game Over! The phrase was: "' + phrase.text + '"</div>';
+                gameActive = false;
+                clearInterval(timer);
+                playAgainBtn.style.display = 'inline-block';
+            }
+            
+            // Show hint
+            function showHint() {
+                if (hintBtn.disabled) return;
+                
+                messageEl.textContent = `Hint: ${phrase.hint}`;
+                hintBtn.disabled = true;
+            }
+            
+            // Start timer
+            function startTimer() {
+                startTime = Date.now();
+                clearInterval(timer);
+                
+                timer = setInterval(() => {
+                    if (gameActive) {
+                        const seconds = Math.floor((Date.now() - startTime) / 1000);
+                        timeEl.textContent = formatTime(seconds);
+                    }
+                }, 1000);
+            }
+            
+            // Format time as MM:SS
+            function formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+            
+            // Create confetti effect
+            function createConfetti() {
+                const container = document.querySelector('.container');
+                const colors = ['#4fc3f7', '#ff9eb5'];
+                
+                for (let i = 0; i < 40; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    confetti.classList.add(Math.random() > 0.5 ? 'pink' : 'blue');
+                    
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.top = -20 + 'px';
+                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    confetti.style.width = 8 + Math.random() * 8 + 'px';
+                    confetti.style.height = 8 + Math.random() * 8 + 'px';
+                    
+                    container.appendChild(confetti);
+                    
+                    const animationDuration = 2 + Math.random() * 3;
+                    
+                    confetti.animate([
+                        { top: '-20px', left: confetti.style.left },
+                        { top: '100%', left: parseFloat(confetti.style.left) + (Math.random() * 100 - 50) + '%' }
+                    ], {
+                        duration: animationDuration * 1000,
+                        easing: 'cubic-bezier(0.1, 0.8, 0.1, 1)',
+                    });
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, animationDuration * 1000);
+                }
+            }
+            
+            // Keyboard support
+            document.addEventListener('keydown', (e) => {
+                if (gameActive && e.keyCode >= 65 && e.keyCode <= 90) {
+                    const letter = e.key.toLowerCase();
+                    handleGuess(letter);
+                }
+            });
+            
+            // Event listeners
+            hintBtn.addEventListener('click', showHint);
+            playAgainBtn.addEventListener('click', initGame);
+            
+            // Initialize game
+            createKeyboard();
+            initGame();
+        });
+    </script>
+</body>
+</html>
